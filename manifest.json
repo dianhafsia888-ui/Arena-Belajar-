@@ -3,7 +3,7 @@
   "short_name": "Arena Kelas 4",
   "start_url": "./index.html",
   "display": "standalone",
-  "background_color": "#f8fafc",
+  "background_color": "#f1f5f9",
   "theme_color": "#1e3a8a",
-  "description": "Aplikasi Game Edukasi Online & Offline Kelas 4 SD Negeri 2 Bulusari"
+  "description": "Portal Belajar Siswa Kelas 4 SD Negeri 2 Bulusari"
 }

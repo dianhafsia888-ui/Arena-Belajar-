@@ -1,8 +1,11 @@
-const CACHE_NAME = "arena-kelas4-bulusari-v2";
+const CACHE_NAME = "arena-kelas4-bulusari-v3";
 const ASSETS = [
   "./",
   "./index.html",
-  "./app.js",
+  "./guru.html",
+  "./shared-data.js",
+  "./student-app.js",
+  "./teacher-app.js",
   "./manifest.json"
 ];
 
@@ -30,9 +33,7 @@ self.addEventListener("fetch", function(e) {
   if (e.request.method !== "GET") return;
   e.respondWith(
     caches.match(e.request).then(function(cached) {
-      return cached || fetch(e.request).then(function(resp) {
-        return resp;
-      }).catch(function() {
+      return cached || fetch(e.request).catch(function() {
         return caches.match("./index.html");
       });
     })

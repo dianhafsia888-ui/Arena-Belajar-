@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Arena Belajar Kelas 4 — SD Negeri 2 Bulusari</title>
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#1e3a8a" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+      margin: 0;
+    }
+    .btn-press:active { transform: scale(0.98); }
+    @media print {
+      .no-print { display: none !important; }
+      .print-only { display: block !important; }
+      body { background: #ffffff !important; }
+      @page { size: A4 portrait; margin: 14mm; }
+    }
+    .print-only { display: none; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- HEADER -->
+  <header class="bg-blue-900 text-white shadow sticky top-0 z-40 no-print">
+    <div class="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-3 cursor-pointer" onclick="goHome()">
+        <div class="w-10 h-10 rounded-xl bg-amber-400 text-blue-950 font-extrabold flex items-center justify-center text-lg shadow">4</div>
+        <div>
+          <h1 id="hdrSchoolName" class="font-extrabold text-base sm:text-lg leading-tight">SD Negeri 2 Bulusari</h1>
+          <p class="text-xs text-blue-200">Arena Belajar Interaktif Kelas 4 • Kurikulum Merdeka</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <button id="netStatusBtn" type="button" onclick="toggleNetMode()" class="px-3 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1.5 bg-emerald-600 text-white shadow-sm">
+          <span class="w-2 h-2 rounded-full bg-white"></span>
+          <span id="netText">Online</span>
+        </button>
+        <button type="button" onclick="openTeacherModal()" class="px-3.5 py-1.5 rounded-lg text-xs font-bold bg-amber-400 hover:bg-amber-300 text-blue-950 transition">
+          Akun Guru
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN CONTAINER -->
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 py-6 no-print">
+
+    <!-- VIEW 1: LOGIN SISWA -->
+    <section id="viewLogin" class="max-w-xl mx-auto">
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 sm:p-8">
+        <div class="inline-block px-3 py-1 rounded-full bg-blue-50 text-blue-800 text-xs font-bold mb-3">
+          Khusus Peserta Didik Kelas 4
+        </div>
+        <h2 class="text-2xl font-extrabold text-slate-900 mb-1">Selamat Datang di Arena Belajar!</h2>
+        <p class="text-sm text-slate-600 mb-6">Masukkan <strong>ID Siswa</strong> resmi dari Wali Kelas untuk memulai Misi (PR) atau Latihan Mandiri.</p>
+
+        <div id="missionBanner" class="hidden mb-5 p-4 rounded-xl bg-amber-50 border border-amber-300">
+          <p class="text-xs font-bold text-amber-800 uppercase tracking-wide">Undangan Misi dari Guru Terdeteksi</p>
+          <p id="missionBannerTitle" class="font-bold text-slate-900 text-sm mt-0.5"></p>
+        </div>
+
+        <div class="space-y-4">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 uppercase mb-1">ID Siswa Resmi</label>
+            <input id="inputStudentId" type="text" placeholder="Ketik B4-001" oninput="lookupStudentId()"
+              class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:border-blue-700 focus:outline-none font-bold uppercase tracking-wider text-base" />
+            <p id="idFeedback" class="text-xs mt-1.5 text-slate-500">Contoh ID aktif: B4-001 s.d. B4-010</p>
+          </div>
+
+          <div id="verifiedStudentCard" class="hidden p-4 rounded-xl bg-emerald-50 border border-emerald-200">
+            <div class="flex items-center justify-between">
+              <div>
+                <p class="text-xs font-semibold text-emerald-700">Siswa Terverifikasi</p>
+                <p id="verifiedName" class="text-base font-extrabold text-slate-900">-</p>
+                <p id="verifiedClass" class="text-xs font-medium text-slate-600">-</p>
+              </div>
+              <span class="px-2.5 py-1 rounded-lg bg-emerald-600 text-white text-xs font-bold">Aktif</span>
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Kode Misi / PR (Isi jika mengerjakan PR Guru)</label>
+            <input id="inputMissionCode" type="text" placeholder="Contoh: IPAS-401"
+              class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:border-blue-700 focus:outline-none font-semibold uppercase text-sm" />
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
+            <button type="button" onclick="startStudentSession('mission')" class="btn-press py-3 px-4 rounded-xl bg-blue-800 hover:bg-blue-900 text-white font-bold text-sm shadow">
+              Kerjakan Misi Guru (PR)
+            </button>
+            <button type="button" onclick="startStudentSession('practice')" class="btn-press py-3 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-sm border border-slate-300">
+              Latihan Mandiri (Offline)
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ANTREAN OFFLINE -->
+      <div id="offlineQueueBox" class="hidden mt-4 bg-amber-50 border border-amber-300 rounded-2xl p-4 flex items-center justify-between gap-3">
+        <div>
+          <p class="text-xs font-bold text-amber-900">Ada <span id="queueCount">0</span> Hasil Misi Tersimpan Offline</p>
+          <p class="text-xs text-amber-700">Otomatis terkirim saat Online atau salin kode bukti untuk WA guru.</p>
+        </div>
+        <button type="button" onclick="syncOfflineQueue()" class="px-3 py-2 rounded-lg bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold">
+          Kirim Sekarang
+        </button>
+      </div>
+    </section>
+
+    <!-- VIEW 2: PILIH MAPEL (LATIHAN MANDIRI) -->
+    <section id="viewSubjectSelect" class="hidden">
+      <div class="flex flex-wrap items-center justify-between gap-3 mb-6">
+        <div>
+          <h2 class="text-xl font-extrabold text-slate-900">Pilih Mata Pelajaran Kelas 4</h2>
+          <p class="text-sm text-slate-600">Siswa: <span id="lblActiveStudent" class="font-bold text-blue-800"></span> • Mode Latihan Mandiri</p>
+        </div>
+        <button type="button" onclick="goHome()" class="px-4 py-2 rounded-xl bg-white border border-slate-300 text-xs font-bold text-slate-700 hover:bg-slate-100">
+          Ganti Siswa / Kembali
+        </button>
+      </div>
+      <div id="subjectGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4"></div>
+    </section>
+
+    <!-- VIEW 3: ARENA GAMEPLAY -->
+    <section id="viewGame" class="hidden max-w-2xl mx-auto">
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-7">
+        <div class="flex items-center justify-between gap-2 pb-4 border-b border-slate-100">
+          <div>
+            <span id="gameBadgeMode" class="px-2.5 py-0.5 rounded-md text-xs font-bold bg-blue-100 text-blue-800">MISI PR</span>
+            <h3 id="gameTitle" class="font-extrabold text-base sm:text-lg text-slate-900 mt-1">Mata Pelajaran</h3>
+          </div>
+          <div class="text-right">
+            <p class="text-xs text-slate-500 font-semibold">Soal <span id="qIndex">1</span>/<span id="qTotal">5</span></p>
+            <p class="text-sm font-extrabold text-amber-600">Skor: <span id="qScore">0</span></p>
+          </div>
+        </div>
+
+        <div class="w-full bg-slate-100 h-2 rounded-full my-4 overflow-hidden">
+          <div id="qProgress" class="bg-blue-700 h-full transition-all duration-300" style="width: 20%"></div>
+        </div>
+
+        <div id="questionContainer" class="py-2"></div>
+
+        <div id="feedbackBox" class="hidden mt-4 p-4 rounded-xl text-sm"></div>
+
+        <div class="mt-5 flex justify-end">
+          <button id="btnNextQ" type="button" onclick="nextQuestion()" class="hidden btn-press px-6 py-2.5 rounded-xl bg-blue-800 hover:bg-blue-900 text-white font-bold text-sm">
+            Soal Berikutnya
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 4: HASIL AKHIR SISWA -->
+    <section id="viewResult" class="hidden max-w-xl mx-auto">
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 sm:p-8 text-center">
+        <div class="w-16 h-16 rounded-2xl bg-amber-100 text-amber-600 font-extrabold text-2xl flex items-center justify-center mx-auto mb-3">
+          ★
+        </div>
+        <h2 class="text-2xl font-extrabold text-slate-900">Selesai Mengerjakan!</h2>
+        <p id="resSubtitle" class="text-sm text-slate-600 mt-1"></p>
+
+        <div class="my-6 p-5 rounded-2xl bg-slate-50 border border-slate-200">
+          <p class="text-xs font-bold uppercase text-slate-500">Nilai Akhir</p>
+          <p id="resFinalScore" class="text-5xl font-extrabold text-blue-900 my-1">100</p>
+          <p id="resStatusText" class="text-xs font-bold text-emerald-700">Tuntas KKM</p>
+        </div>
+
+        <div id="missionSubmitBox" class="hidden text-left mb-5 p-4 rounded-xl bg-blue-50 border border-blue-200">
+          <p id="syncStatusMsg" class="text-xs font-bold text-blue-900 mb-2">Nilai telah direkap otomatis ke Akun Guru.</p>
+          <label class="block text-[11px] font-bold text-slate-600 uppercase mb-1">Kode Bukti Nilai (Cadangan Kirim WA ke Guru)</label>
+          <div class="flex gap-2">
+            <input id="proofCodeInput" type="text" readonly class="w-full px-3 py-2 rounded-lg bg-white border border-slate-300 text-xs font-mono" />
+            <button type="button" onclick="copyProofCode()" class="px-3 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold whitespace-nowrap">
+              Salin Kode
+            </button>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap justify-center gap-3">
+          <button type="button" onclick="goHome()" class="px-5 py-2.5 rounded-xl bg-blue-800 hover:bg-blue-900 text-white text-sm font-bold">
+            Kembali ke Beranda
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 5: DASHBOARD GURU -->
+    <section id="viewTeacher" class="hidden">
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6 mb-6">
+        <div class="flex flex-wrap items-center justify-between gap-4 pb-4 border-b border-slate-200">
+          <div>
+            <span class="px-2.5 py-0.5 rounded bg-amber-100 text-amber-900 text-xs font-bold">Panel Wali Kelas 4</span>
+            <h2 id="tchHeaderInfo" class="text-xl font-extrabold text-slate-900 mt-1">SD Negeri 2 Bulusari — Hendri</h2>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button type="button" onclick="window.print()" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold">
+              Cetak Laporan A4
+            </button>
+            <button type="button" onclick="exportRecapCSV()" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">
+              Unduh Excel (.CSV)
+            </button>
+            <button type="button" onclick="goHome()" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold">
+              Keluar
+            </button>
+          </div>
+        </div>
+
+        <!-- TABS GURU -->
+        <div class="flex flex-wrap gap-2 pt-4">
+          <button type="button" onclick="switchTeacherTab('recap')" id="tabBtn-recap" class="tch-tab px-4 py-2 rounded-xl text-xs font-bold bg-blue-800 text-white">Rekap Nilai & Detail</button>
+          <button type="button" onclick="switchTeacherTab('analysis')" id="tabBtn-analysis" class="tch-tab px-4 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-700">Analisis Jawaban</button>
+          <button type="button" onclick="switchTeacherTab('missions')" id="tabBtn-missions" class="tch-tab px-4 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-700">Kelola Misi (PR) & WA</button>
+          <button type="button" onclick="switchTeacherTab('students')" id="tabBtn-students" class="tch-tab px-4 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-700">Data Siswa & ID</button>
+          <button type="button" onclick="switchTeacherTab('settings')" id="tabBtn-settings" class="tch-tab px-4 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-700">Pengaturan & Firebase</button>
+        </div>
+      </div>
+
+      <!-- TAB 1: REKAP NILAI -->
+      <div id="tchTab-recap" class="tch-panel space-y-4">
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+          <div class="bg-white p-4 rounded-xl border border-slate-200">
+            <p class="text-xs text-slate-500 font-semibold">Total Kiriman</p>
+            <p id="statTotal" class="text-2xl font-extrabold text-slate-900">0</p>
+          </div>
+          <div class="bg-white p-4 rounded-xl border border-slate-200">
+            <p class="text-xs text-slate-500 font-semibold">Rata-Rata Nilai</p>
+            <p id="statAvg" class="text-2xl font-extrabold text-blue-800">0</p>
+          </div>
+          <div class="bg-white p-4 rounded-xl border border-slate-200">
+            <p class="text-xs text-slate-500 font-semibold">Tuntas KKM (≥75)</p>
+            <p id="statPass" class="text-2xl font-extrabold text-emerald-600">0</p>
+          </div>
+          <div class="bg-white p-4 rounded-xl border border-slate-200">
+            <p class="text-xs text-slate-500 font-semibold">Perlu Remedial</p>
+            <p id="statRemedial" class="text-2xl font-extrabold text-rose-600">0</p>
+          </div>
+        </div>
+
+        <!-- IMPOR KODE WA OFFLINE -->
+        <div class="bg-white p-4 rounded-xl border border-slate-200 flex flex-col sm:flex-row gap-2">
+          <input id="waImportInput" type="text" placeholder="Tempel Kode Bukti Nilai WA (B4PROOF:...) dari siswa offline di sini..."
+            class="flex-1 px-3 py-2 rounded-lg border border-slate-300 text-xs" />
+          <button type="button" onclick="importWACode()" class="px-4 py-2 rounded-lg bg-blue-800 hover:bg-blue-900 text-white text-xs font-bold">
+            Impor Kode WA
+          </button>
+        </div>
+
+        <!-- FILTER & TABEL -->
+        <div class="bg-white rounded-xl border border-slate-200 overflow-hidden">
+          <div class="p-4 border-b border-slate-100 flex flex-wrap gap-2 justify-between">
+            <div class="flex flex-wrap gap-2">
+              <select id="filterSubject" onchange="renderRecapTable()" class="px-3 py-1.5 rounded-lg border border-slate-300 text-xs font-semibold">
+                <option value="ALL">Semua Mata Pelajaran</option>
+                <option value="IPAS">IPAS</option>
+                <option value="Bahasa Indonesia">Bahasa Indonesia</option>
+                <option value="Matematika">Matematika</option>
+                <option value="Pendidikan Pancasila">Pendidikan Pancasila</option>
+                <option value="Seni Tari">Seni Tari</option>
+                <option value="Seni Rupa">Seni Rupa</option>
+                <option value="Bahasa Inggris">Bahasa Inggris</option>
+              </select>
+              <select id="filterClass" onchange="renderRecapTable()" class="px-3 py-1.5 rounded-lg border border-slate-300 text-xs font-semibold">
+                <option value="ALL">Semua Rombel</option>
+                <option value="4A">Kelas 4A</option>
+                <option value="4B">Kelas 4B</option>
+                <option value="4C">Kelas 4C</option>
+              </select>
+            </div>
+            <input id="searchRecap" type="text" oninput="renderRecapTable()" placeholder="Cari nama / ID siswa..."
+              class="px-3 py-1.5 rounded-lg border border-slate-300 text-xs" />
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-xs">
+              <thead>
+                <tr class="bg-slate-50 border-b border-slate-200 text-slate-600 uppercase">
+                  <th class="p-3">ID</th>
+                  <th class="p-3">Nama Siswa</th>
+                  <th class="p-3">Rombel</th>
+                  <th class="p-3">Mapel / Misi</th>
+                  <th class="p-3">Nilai</th>
+                  <th class="p-3">Status</th>
+                  <th class="p-3">Waktu</th>
+                  <th class="p-3 text-right">Analisis</th>
+                </tr>
+              </thead>
+              <tbody id="recapTableBody" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 2: ANALISIS JAWABAN -->
+      <div id="tchTab-analysis" class="tch-panel hidden space-y-4">
+        <div class="bg-white p-5 rounded-xl border border-slate-200">
+          <h3 class="font-extrabold text-sm text-slate-900 mb-3">Rata-Rata Penguasaan Per Mata Pelajaran</h3>
+          <div id="subjectAnalysisBars" class="space-y-3"></div>
+        </div>
+        <div class="bg-white p-5 rounded-xl border border-slate-200">
+          <h3 class="font-extrabold text-sm text-slate-900 mb-3">Analisis Butir Soal (Tingkat Kesulitan & Daya Serap)</h3>
+          <div id="itemAnalysisList" class="space-y-2 text-xs"></div>
+        </div>
+      </div>
+
+      <!-- TAB 3: KELOLA MISI (PR) -->
+      <div id="tchTab-missions" class="tch-panel hidden space-y-4">
+        <div class="bg-white p-5 rounded-xl border border-slate-200">
+          <h3 class="font-extrabold text-sm text-slate-900 mb-3">Buat Misi (PR) Baru untuk Siswa</h3>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div>
+              <label class="block text-xs font-bold text-slate-600 mb-1">Mata Pelajaran</label>
+              <select id="newMissionSubject" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-xs font-semibold">
+                <option value="IPAS">IPAS</option>
+                <option value="Bahasa Indonesia">Bahasa Indonesia</option>
+                <option value="Matematika">Matematika</option>
+                <option value="Pendidikan Pancasila">Pendidikan Pancasila</option>
+                <option value="Seni Tari">Seni Tari</option>
+                <option value="Seni Rupa">Seni Rupa</option>
+                <option value="Bahasa Inggris">Bahasa Inggris</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-600 mb-1">Judul Tugas / Materi</label>
+              <input id="newMissionTitle" type="text" placeholder="Misal: PR Bab 1 Fotosintesis"
+                class="w-full px-3 py-2 rounded-lg border border-slate-300 text-xs" />
+            </div>
+            <div class="flex items-end">
+              <button type="button" onclick="createMission()" class="w-full py-2 px-4 rounded-lg bg-blue-800 hover:bg-blue-900 text-white text-xs font-bold">
+                + Buat Misi & Tautan WA
+              </button>
+            </div>
+          </div>
+        </div>
+        <div id="missionListContainer" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+      </div>
+
+      <!-- TAB 4: DATA SISWA & ID -->
+      <div id="tchTab-students" class="tch-panel hidden space-y-4">
+        <div class="bg-white p-5 rounded-xl border border-slate-200">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+            <div>
+              <h3 class="font-extrabold text-sm text-slate-900">Daftar ID Siswa Resmi Kelas 4</h3>
+              <p class="text-xs text-slate-500">Hanya siswa dengan ID terdaftar yang dapat masuk ke aplikasi.</p>
+            </div>
+            <button type="button" onclick="copyAllStudentIdsWA()" class="px-3.5 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">
+              Salin Daftar ID untuk WA Grup
+            </button>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-4 gap-2 mb-4">
+            <input id="addStdId" type="text" placeholder="ID (otomatis jika kosong)" class="px-3 py-2 rounded-lg border border-slate-300 text-xs uppercase" />
+            <input id="addStdName" type="text" placeholder="Nama Lengkap Siswa" class="px-3 py-2 rounded-lg border border-slate-300 text-xs" />
+            <select id="addStdClass" class="px-3 py-2 rounded-lg border border-slate-300 text-xs font-semibold">
+              <option value="4A">Kelas 4A</option>
+              <option value="4B">Kelas 4B</option>
+              <option value="4C">Kelas 4C</option>
+            </select>
+            <button type="button" onclick="addStudent()" class="py-2 px-4 rounded-lg bg-blue-800 hover:bg-blue-900 text-white text-xs font-bold">
+              + Tambah Siswa
+            </button>
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-xs">
+              <thead>
+                <tr class="bg-slate-50 border-b border-slate-200 text-slate-600 uppercase">
+                  <th class="p-2.5">ID Siswa</th>
+                  <th class="p-2.5">Nama Lengkap</th>
+                  <th class="p-2.5">Rombel</th>
+                  <th class="p-2.5 text-right">Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="studentTableBody" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 5: PENGATURAN & FIREBASE -->
+      <div id="tchTab-settings" class="tch-panel hidden space-y-4">
+        <div class="bg-white p-5 rounded-xl border border-slate-200 space-y-4">
+          <h3 class="font-extrabold text-sm text-slate-900">Identitas Sekolah & URL Aplikasi</h3>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+            <div>
+              <label class="block font-bold text-slate-600 mb-1">Nama Sekolah</label>
+              <input id="setSchool" type="text" class="w-full px-3 py-2 rounded-lg border border-slate-300" />
+            </div>
+            <div>
+              <label class="block font-bold text-slate-600 mb-1">Kecamatan / Kabupaten</label>
+              <input id="setDistrict" type="text" class="w-full px-3 py-2 rounded-lg border border-slate-300" />
+            </div>
+            <div>
+              <label class="block font-bold text-slate-600 mb-1">Nama Guru / Wali Kelas</label>
+              <input id="setTeacher" type="text" class="w-full px-3 py-2 rounded-lg border border-slate-300" />
+            </div>
+            <div>
+              <label class="block font-bold text-slate-600 mb-1">NIP Guru</label>
+              <input id="setNip" type="text" class="w-full px-3 py-2 rounded-lg border border-slate-300" />
+            </div>
+            <div>
+              <label class="block font-bold text-slate-600 mb-1">Username Login Guru</label>
+              <input id="setUser" type="text" class="w-full px-3 py-2 rounded-lg border border-slate-300" />
+            </div>
+            <div>
+              <label class="block font-bold text-slate-600 mb-1">Password Login Guru</label>
+              <input id="setPass" type="text" class="w-full px-3 py-2 rounded-lg border border-slate-300" />
+            </div>
+            <div class="sm:col-span-2">
+              <label class="block font-bold text-slate-600 mb-1">URL Hosting Resmi (GitHub Pages / Netlify)</label>
+              <input id="setAppUrl" type="text" placeholder="https://username.github.io/arena-belajar-kelas4/"
+                class="w-full px-3 py-2 rounded-lg border border-slate-300" />
+              <p class="text-[11px] text-slate-500 mt-1">Isi alamat GitHub Pages atau Netlify Anda agar tautan undangan Misi WA selalu mengarah ke link resmi.</p>
+            </div>
+          </div>
+
+          <div class="pt-3 border-t border-slate-100">
+            <h4 class="font-extrabold text-xs text-slate-900 mb-1">Sinkronisasi Cloud Real-Time (Firebase Realtime Database URL - Opsional)</h4>
+            <p class="text-[11px] text-slate-500 mb-2">Tempel URL Firebase Realtime Database Anda (contoh: <code>https://proyek-anda-default-rtdb.firebaseio.com</code>) agar nilai siswa dari rumah otomatis masuk ke HP/Laptop guru tanpa kode WA.</p>
+            <input id="setFirebaseUrl" type="text" placeholder="https://nama-project-default-rtdb.firebaseio.com"
+              class="w-full px-3 py-2 rounded-lg border border-slate-300 text-xs font-mono" />
+          </div>
+
+          <button type="button" onclick="saveSettings()" class="px-5 py-2.5 rounded-xl bg-blue-800 hover:bg-blue-900 text-white text-xs font-bold">
+            Simpan Pengaturan
+          </button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- MODAL LOGIN GURU -->
+  <div id="modalTeacherLogin" class="hidden fixed inset-0 bg-slate-900/60 z-50 flex items-center justify-center p-4 no-print">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-xl">
+      <h3 class="font-extrabold text-lg text-slate-900">Masuk Akun Guru</h3>
+      <p class="text-xs text-slate-500 mb-4">Default: <strong>hendri</strong> / <strong>4321</strong></p>
+      <div class="space-y-3">
+        <input id="loginTchUser" type="text" placeholder="Username" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
+        <input id="loginTchPass" type="password" placeholder="Password" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
+        <div class="flex gap-2 pt-2">
+          <button type="button" onclick="closeTeacherModal()" class="flex-1 py-2.5 rounded-xl bg-slate-100 text-slate-700 text-xs font-bold">Batal</button>
+          <button type="button" onclick="submitTeacherLogin()" class="flex-1 py-2.5 rounded-xl bg-blue-800 text-white text-xs font-bold">Masuk</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL DETAIL JAWABAN SISWA -->
+  <div id="modalStudentDetail" class="hidden fixed inset-0 bg-slate-900/60 z-50 flex items-center justify-center p-4 no-print">
+    <div class="bg-white rounded-2xl max-w-2xl w-full max-h-[88vh] flex flex-col shadow-xl">
+      <div class="p-5 border-b border-slate-200 flex items-center justify-between">
+        <div>
+          <h3 id="detailModalTitle" class="font-extrabold text-base text-slate-900">Rincian Jawaban Siswa</h3>
+          <p id="detailModalSub" class="text-xs text-slate-500"></p>
+        </div>
+        <button type="button" onclick="closeDetailModal()" class="px-3 py-1.5 rounded-lg bg-slate-100 text-xs font-bold">Tutup</button>
+      </div>
+      <div id="detailModalBody" class="p-5 overflow-y-auto space-y-3 text-xs flex-1"></div>
+      <div class="p-4 border-t border-slate-200 flex justify-end gap-2">
+        <button type="button" onclick="copyStudentReportWA()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">
+          Salin Laporan Individu (WA)
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- AREA CETAK A4 RESMI -->
+  <div class="print-only p-4 text-slate-900">
+    <div class="text-center border-b-2 border-slate-900 pb-3 mb-4">
+      <h1 id="printSchool" class="text-lg font-extrabold uppercase">SD NEGERI 2 BULUSARI</h1>
+      <p id="printDistrict" class="text-xs">Kecamatan Bumiratu Nuban, Kabupaten Lampung Tengah</p>
+      <h2 class="text-sm font-bold mt-2 uppercase">Laporan Rekapitulasi Hasil Belajar Digital Kelas 4</h2>
+    </div>
+    <table class="w-full border-collapse border border-slate-400 text-xs mb-6">
+      <thead>
+        <tr class="bg-slate-100">
+          <th class="border border-slate-400 p-1.5">No</th>
+          <th class="border border-slate-400 p-1.5">ID Siswa</th>
+          <th class="border border-slate-400 p-1.5">Nama Siswa</th>
+          <th class="border border-slate-400 p-1.5">Rombel</th>
+          <th class="border border-slate-400 p-1.5">Mata Pelajaran</th>
+          <th class="border border-slate-400 p-1.5">Nilai</th>
+          <th class="border border-slate-400 p-1.5">Keterangan</th>
+        </tr>
+      </thead>
+      <tbody id="printTableBody"></tbody>
+    </table>
+    <div class="flex justify-end mt-8 text-xs">
+      <div class="text-center w-56">
+        <p>Bulusari, .................... 2026</p>
+        <p class="mb-14">Wali Kelas 4,</p>
+        <p id="printTeacherName" class="font-bold underline">Hendri</p>
+        <p id="printTeacherNip">NIP. 1234567890</p>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
